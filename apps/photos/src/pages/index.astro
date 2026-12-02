@@ -56,26 +56,31 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 		<div class="masonry-gallery" id="portfolio-gallery">
 			{
 				photos.map(({ img, full, category, label, shoot }) => (
-					<a
-						href={full.src}
-						data-pswp-width={full.attributes.width}
-						data-pswp-height={full.attributes.height}
+					<div
 						data-category={category}
+						data-shoot={shoot}
 						class="masonry-item"
-						target="_blank"
-						rel="noopener"
 					>
-						<Image
-							src={img}
-							width={1200}
-							widths={[400, 800, 1200]}
-							sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-							alt={`${label} photograph by Jimi Ademola`}
-							loading="lazy"
-							decoding="async"
-						/>
-						<span class="shoot-tag">{shoot}</span>
-					</a>
+						<a
+							href={full.src}
+							data-pswp-width={full.attributes.width}
+							data-pswp-height={full.attributes.height}
+							class="photo-link"
+							target="_blank"
+							rel="noopener"
+						>
+							<Image
+								src={img}
+								width={1200}
+								widths={[400, 800, 1200]}
+								sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+								alt={`${label} photograph by Jimi Ademola`}
+								loading="lazy"
+								decoding="async"
+							/>
+						</a>
+						<button class="shoot-tag" type="button" aria-pressed="false">{shoot}</button>
+					</div>
 				))
 			}
 		</div>
@@ -107,31 +112,54 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 		import PhotoSwipeLightbox from 'photoswipe/lightbox';
 		import 'photoswipe/style.css';
 
-		const items = Array.from(document.querySelectorAll<HTMLAnchorElement>('.masonry-item'));
+		const items = Array.from(document.querySelectorAll<HTMLElement>('.masonry-item'));
 		const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
 		const known = new Set(buttons.map((b) => b.dataset.filter));
+		const shootTags = Array.from(document.querySelectorAll<HTMLButtonElement>('.shoot-tag'));
+		let activeCategory = 'all';
+		let activeShoot: string | null = null;
 
-		function applyFilter(filter: string) {
-			if (!known.has(filter)) filter = 'all';
-			for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
-			for (const item of items) item.hidden = filter !== 'all' && item.dataset.category !== filter;
+		function applyFilters() {
+			for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === activeCategory));
+			for (const tag of shootTags) {
+				tag.setAttribute('aria-pressed', String(tag.closest('.masonry-item')?.dataset.shoot === activeShoot));
+			}
+			for (const item of items) {
+				item.hidden = activeShoot
+					? item.dataset.shoot !== activeShoot
+					: activeCategory !== 'all' && item.dataset.category !== activeCategory;
+			}
 		}
 
 		for (const b of buttons) {
 			b.addEventListener('click', () => {
-				const filter = b.dataset.filter!;
-				applyFilter(filter);
+				activeCategory = known.has(b.dataset.filter) ? b.dataset.filter! : 'all';
+				activeShoot = null;
+				applyFilters();
 				// Makes a category linkable, e.g. photos.jimiademola.com/#basketball
-				history.replaceState(null, '', filter === 'all' ? location.pathname : `#${filter}`);
+				history.replaceState(null, '', activeCategory === 'all' ? location.pathname : `#${activeCategory}`);
 			});
 		}
 
-		applyFilter(location.hash.slice(1) || 'all');
+		for (const tag of shootTags) {
+			tag.addEventListener('click', (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				const shoot = tag.closest('.masonry-item')?.dataset.shoot;
+				if (!shoot) return;
+
+				activeShoot = activeShoot === shoot ? null : shoot;
+				applyFilters();
+			});
+		}
+
+		activeCategory = known.has(location.hash.slice(1)) ? location.hash.slice(1) : 'all';
+		applyFilters();
 
 		const lightbox = new PhotoSwipeLightbox({
 			gallery: '#portfolio-gallery',
 			// Only step through the photos in the current category.
-			children: '.masonry-item:not([hidden])',
+			children: '.masonry-item:not([hidden]) .photo-link',
 			pswpModule: () => import('photoswipe'),
 		});
 
@@ -242,11 +270,25 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 		padding: 0.4rem 0.55rem;
 		background: rgba(0, 0, 0, 0.72);
 		color: rgb(255, 255, 255);
+		border: 0;
+		border-radius: 0;
+		font: inherit;
 		font-size: 0.65rem;
 		letter-spacing: 0.12em;
 		line-height: 1.3;
 		text-transform: uppercase;
-		pointer-events: none;
+		cursor: pointer;
+		transition: background-color 0.2s ease;
+	}
+
+	.shoot-tag:hover,
+	.shoot-tag[aria-pressed='true'] {
+		background: rgb(0, 0, 0);
+	}
+
+	.shoot-tag:focus-visible {
+		outline: 2px solid rgb(255, 255, 255);
+		outline-offset: 2px;
 	}
 
 	.masonry-item :global(img) {
@@ -257,6 +299,10 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 		/* Shows the photo's shape while it loads instead of an empty gap. */
 		background-color: rgba(0, 0, 0, 0.04);
 		transition: filter 0.3s ease;
+	}
+
+	.photo-link {
+		display: block;
 	}
 
 	.masonry-item:hover :global(img) {
