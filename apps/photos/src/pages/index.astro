@@ -8,7 +8,7 @@ import Layout from '../layouts/Layout.astro';
 export const prerender = true;
 
 const portfolioImages = import.meta.glob<{ default: ImageMetadata }>(
-	'../assets/portfolio/*/*.{jpg,jpeg,png,JPG,JPEG,PNG}',
+	'../assets/portfolio/**/*.{jpg,jpeg,png,JPG,JPEG,PNG}',
 	{ eager: true },
 );
 
@@ -18,10 +18,12 @@ const photos = await Promise.all(
 	Object.entries(portfolioImages)
 		.sort(([a], [b]) => a.localeCompare(b))
 		.map(async ([path, mod]) => {
-			const category = path.split('/').at(-2) ?? 'other';
+			const category = path.split('/').at(-3) ?? 'other';
+			const shoot = path.split('/').at(-2) ?? 'other';
 			return {
 				img: mod.default,
 				category,
+				shoot,
 				label: titleCase(category),
 				full: await getImage({ src: mod.default, width: 2000, format: 'webp', quality: 80 }),
 			};
@@ -53,7 +55,7 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 
 		<div class="masonry-gallery" id="portfolio-gallery">
 			{
-				photos.map(({ img, full, category, label }) => (
+				photos.map(({ img, full, category, label, shoot }) => (
 					<a
 						href={full.src}
 						data-pswp-width={full.attributes.width}
@@ -72,6 +74,7 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 							loading="lazy"
 							decoding="async"
 						/>
+						<span class="shoot-tag">{shoot}</span>
 					</a>
 				))
 			}
@@ -225,9 +228,25 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 	}
 
 	.masonry-item {
+		position: relative;
 		display: block;
 		break-inside: avoid;
 		margin-bottom: 1.5rem;
+	}
+
+	.shoot-tag {
+		position: absolute;
+		bottom: 0.75rem;
+		left: 0.75rem;
+		max-width: calc(100% - 1.5rem);
+		padding: 0.4rem 0.55rem;
+		background: rgba(0, 0, 0, 0.72);
+		color: rgb(255, 255, 255);
+		font-size: 0.65rem;
+		letter-spacing: 0.12em;
+		line-height: 1.3;
+		text-transform: uppercase;
+		pointer-events: none;
 	}
 
 	.masonry-item :global(img) {
