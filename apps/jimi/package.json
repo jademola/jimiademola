@@ -1,0 +1,24 @@
+{
+  "name": "photos",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "generate-types": "wrangler types"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.2.1",
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.2.2",
+    "photoswipe": "^5.4.4"
+  },
+  "devDependencies": {
+    "wrangler": "^4.131.0"
+  }
+}

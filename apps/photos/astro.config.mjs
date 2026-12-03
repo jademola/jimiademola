@@ -9,7 +9,7 @@ import sitemap from '@astrojs/sitemap';
 // the Cloudflare adapter's `compile` image service only resizes images for
 // prerendered pages, so server-rendered pages would ship full-size originals.
 export default defineConfig({
-  site: 'https://www.photos.jimiademola.com',
+  site: 'https://www.jimiademola.com',
   integrations: [
     sitemap({
       // The videos page isn't linked from the site yet.

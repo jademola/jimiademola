@@ -39,6 +39,17 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 <Layout title="Selects">
 	<main>
 		<header class="site-header">
+			<a class="header-link home-link" href="https://jimiademola.com/" aria-label="Jimi Ademola home">
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+				</svg>
+			</a>
+			<a class="header-link video-link" href="https://videos.jimiademola.com/" aria-label="Watch videos">
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<rect x="3" y="6" width="13" height="12" rx="2" />
+					<path d="m16 10 5-3v10l-5-3z" />
+				</svg>
+			</a>
 			<img class="site-logo" src={Logo.src} alt="Jimi Ademola logo" />
 			<p>My everchanging favorite shots</p>
 
@@ -170,8 +181,47 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 
 <style>
 	.site-header {
+		position: relative;
 		padding: 1.5rem 2rem 1.5rem;
 		text-align: center;
+	}
+
+	.header-link {
+		position: absolute;
+		top: 1.5rem;
+		display: grid;
+		width: 2.5rem;
+		 aspect-ratio: 1;
+		place-items: center;
+		color: rgb(0, 0, 0);
+		transition: opacity 0.2s ease;
+	}
+
+	.header-link:hover {
+		opacity: 0.6;
+	}
+
+	.header-link:focus-visible {
+		outline: 2px solid rgb(0, 0, 0);
+		outline-offset: 3px;
+	}
+
+	.header-link svg {
+		width: 1.6rem;
+		height: 1.6rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.8;
+	}
+
+	.home-link {
+		left: 2rem;
+	}
+
+	.video-link {
+		right: 2rem;
 	}
 
 	.site-logo {
@@ -260,6 +310,18 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 			z-index: 2;
 			padding: 1.25rem 1rem 1rem;
 			background-color: rgb(242, 254, 255);
+		}
+
+		.header-link {
+			top: 1.25rem;
+		}
+
+		.home-link {
+			left: 1rem;
+		}
+
+		.video-link {
+			right: 1rem;
 		}
 
 		.filters {
