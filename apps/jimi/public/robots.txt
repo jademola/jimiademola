@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+# Keep the photos out of AI training crawls.
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+Sitemap: https://www.photos.jimiademola.com/sitemap-index.xml
