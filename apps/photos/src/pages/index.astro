@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
+import Logo from '../assets/favicon.svg';
 import Layout from '../layouts/Layout.astro';
 
 // Prerendered at build time, which is what lets the Cloudflare `compile`
@@ -38,8 +39,8 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 <Layout title="Selects">
 	<main>
 		<header class="site-header">
-			<h1>Jimi Ademola</h1>
-			<p>Selects</p>
+			<img class="site-logo" src={Logo.src} alt="Jimi Ademola logo" />
+			<p>My everchanging favorite shots</p>
 
 			<nav class="filters" aria-label="Filter by category">
 				<button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -169,8 +170,14 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 
 <style>
 	.site-header {
-		padding: 3.5rem 2rem 1.5rem;
+		padding: 1.5rem 2rem 1.5rem;
 		text-align: center;
+	}
+
+	.site-logo {
+		display: block;
+		width: 80px;
+		margin: 0 auto 1rem;
 	}
 
 	.site-header h1 {
@@ -188,6 +195,8 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 		text-transform: uppercase;
 		letter-spacing: 0.2em;
 		font-size: 0.8rem;
+		font-style: italic;
+		font-weight: 550;
 	}
 
 	.filters {
@@ -205,8 +214,8 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 		background: none;
 		color: rgba(0, 0, 0, 0.45);
 		font: inherit;
-		font-size: 0.75rem;
-		letter-spacing: 0.2em;
+		font-size: 1rem;
+		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		cursor: pointer;
 		transition: color 0.2s ease, border-color 0.2s ease;
@@ -246,7 +255,21 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 
 	@media (max-width: 640px) {
 		.site-header {
-			padding: 2.5rem 1rem 1rem;
+			position: sticky;
+			top: 0;
+			z-index: 2;
+			padding: 1.25rem 1rem 1rem;
+			background-color: rgb(242, 254, 255);
+		}
+
+		.filters {
+			column-gap: 0.85rem;
+			row-gap: 0.35rem;
+		}
+
+		.filters button {
+			font-size: 0.8rem;
+			letter-spacing: 0.06em;
 		}
 
 		.masonry-gallery {
